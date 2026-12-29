@@ -569,4 +569,41 @@ periods.forEach(button=>button.onclick=()=>{
  url.searchParams.set('billing',period.toLowerCase());link.href=url.href;
  });
 });
+</script><script id="pricing-motion">
+(()=>{
+ const root=document.getElementById('pricingArea');
+ root.querySelectorAll('a.btn,thead a').forEach(a=>{
+   const roll=document.createElement('span'),label=document.createElement('span');
+   roll.className='webster-roll';label.className='webster-label';
+   label.textContent=a.textContent;
+   const copy=label.cloneNode(true);
+   copy.classList.add('webster-copy');copy.setAttribute('aria-hidden','true');
+   roll.append(label,copy);a.replaceChildren(roll);
+ });
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ if(reduce.matches||!window.IntersectionObserver||!Element.prototype.animate)return;
+ const active=new Map(), delays=new Map();
+ function reveal(el,delay=0){
+   if(reduce.matches||el.contains(document.activeElement))return;
+   const a=el.animate([{opacity:0,translate:'0 20px'},{opacity:1,translate:'0 0'}],
+   {duration:720,delay,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
+   active.set(el,a);a.onfinish=a.oncancel=()=>active.delete(el);
+ }
+ const io=new IntersectionObserver(entries=>{
+   for(const e of entries){
+     if(!e.isIntersecting)continue;
+     io.unobserve(e.target);
+     if(e.boundingClientRect.bottom>70)reveal(e.target,delays.get(e.target));
+   }
+ });
+ function watch(selector,step=0){
+   document.querySelectorAll(selector).forEach((el,i)=>{delays.set(el,i*step);io.observe(el)});
+ }
+ root.querySelectorAll('.priceIntro>*').forEach((el,i)=>reveal(el,i*80));
+ watch('.compareJump,.trustBand,#comparePlans tbody,.priceHelp,.genco-footer>.wrap');
+ watch('#comparePlans>h2,.cpKey,.cpMobile',70);
+ watch('.pricingFaq h2,.pricingFaq details',55);
+ document.addEventListener('focusin',e=>{for(const [el,a] of active)if(el.contains(e.target))a.cancel()});
+ reduce.addEventListener('change',()=>{if(reduce.matches){io.disconnect();active.forEach(a=>a.cancel())}});
+})();
 </script></body></html>

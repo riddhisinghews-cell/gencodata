@@ -2,7 +2,7 @@
   "name": "gencodata",
   "compatibility_date": "2025-12-01",
   "build": {
-    "command": "mkdir -p dist && cp -R index.html about pricing assets genco-data-*.svg dist/ && test -s dist/about/index.html && test -s dist/pricing/index.html && test -s dist/assets/genco-menu.js && test -s dist/assets/genco-menu.css"
+    "command": "mkdir -p dist && cp -R index.html about pricing crm assets genco-data-*.svg dist/ && test -s dist/crm/index.html && test -s dist/about/index.html && test -s dist/pricing/index.html && test -s dist/assets/genco-menu.js && test -s dist/assets/genco-menu.css"
   },
   "assets": {
     "directory": "./dist"

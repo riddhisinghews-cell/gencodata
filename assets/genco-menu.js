@@ -26,3 +26,25 @@ document.querySelector('.menu').addEventListener('click',()=>display(null));
 })();
 
 })();
+// Resolve routes relative to the site, including GitHub Pages subdirectories.
+(() => {
+ const root = new URL('../', document.currentScript.src);
+ document.querySelectorAll('header a[href$="#people"],footer a[href$="#people"]').forEach(a=>a.href=new URL('people/',root));
+ const nav=document.querySelector('#navlinks');
+ const links=[...nav.querySelectorAll(':scope > a')];
+ const solutions=[...nav.querySelectorAll('#gmPanel .gmGrid a')];
+ function refresh(){
+   const page=location.pathname.slice(root.pathname.length).replace(/index[.]html$/,'').replace(/[/]$/,'');
+   const hash=location.hash;
+   const item=({about:links[1],pricing:links[2],people:solutions[0],crm:solutions[1]})[page]
+    || (['#contact','#genco-sales'].includes(hash)?links[3]:
+        hash.startsWith('#industr')?nav.querySelector('#indBtn'):
+        hash==='#solutions'?nav.querySelector('#gmBtn'):
+        solutions.find(a=>a.hash && a.hash===hash)||links[0]);
+   nav.querySelectorAll('[aria-current]').forEach(el=>el.removeAttribute('aria-current'));
+   item.setAttribute('aria-current',page||item===links[0]?'page':'location');
+   nav.querySelector('#gmBtn').classList.toggle('current-section',!!item.closest('#gmPanel'));
+ }
+ refresh();
+ addEventListener('hashchange',refresh);
+})();
